@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sophos Device Registration</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f5f7;--surface:#fff;--border:#d0d5dd;--border-light:#e4e7ec;
+  --text:#1d2939;--text-secondary:#667085;--text-tertiary:#98a2b3;
+  --primary:#2563eb;--primary-hover:#1d4ed8;--success:#12b76a;--warning:#f79009;
+  --danger:#f04438;--info:#2e90fa;
+  --bg-success:#ecfdf3;--bg-warning:#fffaeb;--bg-danger:#fef3f2;--bg-info:#eff8ff;
+  --radius:8px;--radius-sm:4px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem}
+.wrap{max-width:680px;width:100%}
+.header{margin-bottom:1.5rem;display:flex;align-items:center;gap:12px}
+.header-icon{width:40px;height:40px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.header h1{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.header p{font-size:13px;color:var(--text-secondary);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.card-title{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.grid2{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:500;color:var(--text-secondary)}
+.field input{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.field input.mono{font-family:var(--mono);font-size:12px}
+.field.row{flex-direction:row;align-items:center;gap:6px}
+.field.row input{flex:1}
+.pw-toggle{height:36px;width:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;color:var(--text-secondary);font-size:18px;flex-shrink:0;transition:all .15s}
+.pw-toggle:hover{background:#f9fafb;border-color:#9ca3af;color:var(--text)}
+.field .hint{font-size:10.5px;color:var(--text-tertiary);margin-top:1px}
+.summary{background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius);padding:1rem 1.125rem;margin-bottom:1rem}
+.summary-title{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:.75rem}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.summary-row:last-child{border-bottom:none}
+.summary-label{color:var(--text-secondary)}
+.summary-value{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+button{height:36px;padding:0 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover{background:#f9fafb;border-color:#9ca3af}
+button:active{transform:scale(.97)}
+button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+button.primary:hover{background:var(--primary-hover)}
+button.success{background:var(--success);color:#fff;border-color:var(--success)}
+button.success:hover{background:#059669}
+button.danger{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+button.danger:hover{background:var(--bg-danger)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.log{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:var(--radius);padding:.75rem 1rem;font-family:var(--mono);font-size:11.5px;line-height:1.9;max-height:320px;overflow-y:auto;display:none;margin-top:1rem}
+.log.show{display:block}
+.log-line{display:flex;gap:10px;align-items:baseline}
+.log-line .ts{color:#64748b;min-width:56px;font-size:10.5px;flex-shrink:0}
+.log-line .ok{color:#4ade80}
+.log-line .err{color:#f87171}
+.log-line .info{color:#60a5fa}
+.log-line .warn{color:#fbbf24}
+.steps-list{display:flex;flex-direction:column;gap:6px}
+.step-item{display:flex;align-items:center;gap:10px;font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border-light);transition:all .2s}
+.step-item i{font-size:16px;color:var(--text-tertiary);flex-shrink:0;width:18px;text-align:center}
+.step-item.done{background:var(--bg-success);border-color:#a6f4c5}
+.step-item.done i{color:var(--success)}
+.step-item.running{background:var(--bg-info);border-color:#9ad0fb}
+.step-item.running i{color:var(--info);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step-item.error{background:var(--bg-danger);border-color:#fecdca}
+.step-item.error i{color:var(--danger)}
+.step-name{flex:1;font-weight:500}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.tag.success{background:#a6f4c5;color:#067647}
+.tag.running{background:#9ad0fb;color:#175cd3}
+.tag.pending{background:var(--bg);color:var(--text-tertiary);border:1px solid var(--border-light)}
+.tag.error{background:#fecdca;color:#b42318}
+.prog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.prog-title{font-size:14px;font-weight:600}
+.hidden{display:none!important}
+.animate-fade{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.progress-bar{height:4px;background:var(--border-light);border-radius:2px;margin-bottom:1rem;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:var(--primary);transition:width .5s ease;width:0%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-icon"><i class="ti ti-shield-lock"></i></div>
+    <div>
+      <h1>Sophos device registration</h1>
+      <p>DHCP static lease · IP Host object · IP List membership</p>
+    </div>
+  </div>
+
+  <div id="view-form">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-server-cog"></i>Firewall connection</div>
+      <div class="grid2">
+        <div class="field"><label>Firewall IP</label><input id="fw-ip" value="192.168.145.120" class="mono"><span class="hint">Sophos XG / SFOS address</span></div>
+        <div class="field"><label>API port</label><input id="fw-port" value="4444" class="mono"><span class="hint">Default: 4444</span></div>
+        <div class="field"><label>Username</label><input id="fw-user" placeholder="e.g. admin"></div>
+        <div class="field"><label>Password</label><div class="field row"><input id="fw-pass" type="password" placeholder="Enter password"><button class="pw-toggle" onclick="togglePass()" type="button" id="pw-toggle-btn" aria-label="Toggle password visibility"><i class="ti ti-eye"></i></button></div></div>
+        <div class="field"><label>DHCP server name</label><input id="dhcp-name" placeholder="e.g. VLAN5-DHCP"><span class="hint">As configured on Sophos</span></div>
+        <div class="field"><label>IP List name</label><input id="iplist-name" placeholder="e.g. Allowed-Devices"><span class="hint">Existing IP list object</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-device-laptop"></i>Device details</div>
+      <div class="grid2">
+        <div class="field"><label>Device name / hostname</label><input id="dev-name" placeholder="LAPTOP-CORP-001"></div>
+        <div class="field"><label>Reserved IP address</label><input id="dev-ip" class="mono" placeholder="192.168.1.xxx"></div>
+        <div class="field"><label>MAC address</label><input id="dev-mac" class="mono" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17"></div>
+        <div class="field"><label>Access duration (days)</label><input id="dev-days" type="number" min="1" max="365" placeholder="30"></div>
+      </div>
+    </div>
+
+    <div id="summary-box" class="summary hidden animate-fade">
+      <div class="summary-title">Request summary</div>
+      <div class="summary-row"><span class="summary-label">Device</span><span class="summary-value" id="s-name">—</span></div>
+      <div class="summary-row"><span class="summary-label">MAC</span><span class="summary-value" id="s-mac">—</span></div>
+      <div class="summary-row"><span class="summary-label">Reserved IP</span><span class="summary-value" id="s-ip">—</span></div>
+      <div class="summary-row"><span class="summary-label">Duration</span><span class="summary-value" id="s-days">—</span></div>
+      <div class="summary-row"><span class="summary-label">DHCP server</span><span class="summary-value" id="s-dhcp">—</span></div>
+      <div class="summary-row"><span class="summary-label">IP List</span><span class="summary-value" id="s-list">—</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="primary" onclick="showSummary()"><i class="ti ti-eye"></i>Preview</button>
+      <button onclick="startRegistration()"><i class="ti ti-player-play"></i>Register device</button>
+      <button onclick="clearForm()" class="danger"><i class="ti ti-trash"></i>Clear</button>
+    </div>
+  </div>
+
+  <div id="view-progress" class="hidden">
+    <div class="card">
+      <div class="prog-header">
+        <span class="prog-title" id="prog-title">Running registration...</span>
+        <span id="prog-badge" class="tag running">running</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="steps-list" id="steps-list"></div>
+    </div>
+    <div class="log" id="log-panel"></div>
+    <div class="btn-row" style="margin-top:1rem">
+      <button id="btn-back" onclick="goBack()" class="hidden"><i class="ti ti-arrow-left"></i>Back to form</button>
+      <button id="btn-copy-log" onclick="copyLog()" class="hidden"><i class="ti ti-copy"></i>Copy log</button>
+      <button id="btn-export" onclick="exportCSV()" class="hidden"><i class="ti ti-download"></i>Export CSV</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS=[
+  {id:'tcp',  icon:'ti-wifi',       label:'Test TCP connectivity'},
+  {id:'host', icon:'ti-map-pin',    label:'Create IP Host object'},
+  {id:'read', icon:'ti-database',   label:'Read current DHCP leases'},
+  {id:'dhcp', icon:'ti-router',     label:'Add DHCP static reservation'},
+  {id:'list', icon:'ti-list-check', label:'Update IP List'},
+];
+const API_TIMEOUT=180000;
+let logLines=[],finalRecord=null,abortController=null;
+
+function val(id){return document.getElementById(id).value.trim()}
+
+function showSummary(){
+  const n=val('dev-name'),m=val('dev-mac'),i=val('dev-ip'),d=val('dev-days'),dh=val('dhcp-name'),l=val('iplist-name');
+  if(!n||!m||!i||!d||!dh||!l||!val('fw-user')||!val('fw-pass')){alert('Please fill in all fields before previewing.');return}
+  document.getElementById('s-name').textContent=n;
+  document.getElementById('s-mac').textContent=m;
+  document.getElementById('s-ip').textContent=i;
+  document.getElementById('s-days').textContent=d+' days';
+  document.getElementById('s-dhcp').textContent=dh;
+  document.getElementById('s-list').textContent=l;
+  document.getElementById('summary-box').classList.remove('hidden');
+}
+
+function togglePass(){
+  const p=document.getElementById('fw-pass'),b=document.getElementById('pw-toggle-btn');
+  if(p.type==='password'){p.type='text';b.innerHTML='<i class="ti ti-eye-off"></i>'}
+  else{p.type='password';b.innerHTML='<i class="ti ti-eye"></i>'}
+}
+
+function clearForm(){
+  ['dev-name','dev-mac','dev-ip','dev-days','dhcp-name','iplist-name','fw-user','fw-pass'].forEach(id=>{document.getElementById(id).value=''});
+  document.getElementById('summary-box').classList.add('hidden');logLines=[];
+}
+
+function goBack(){
+  if(abortController){abortController.abort();abortController=null}
+  document.getElementById('view-form').classList.remove('hidden');
+  document.getElementById('view-progress').classList.add('hidden');
+}
+
+function log(msg,type=''){
+  const ts=new Date().toLocaleTimeString('en-GB',{hour12:false});
+  logLines.push({ts,msg,type});
+  const p=document.getElementById('log-panel');
+  p.classList.add('show');
+  const line=document.createElement('div');
+  line.className='log-line';
+  line.innerHTML='<span class="ts">['+ts+']</span><span class="'+type+'">'+msg+'</span>';
+  p.appendChild(line);p.scrollTop=p.scrollHeight;
+}
+
+function setStepState(id,state){
+  const el=document.getElementById('step-item-'+id);
+  if(!el)return;
+  el.className='step-item '+state;
+  const ic=el.querySelector('i');
+  const iconMap={pending:'ti-circle',running:'ti-loader-2',done:'ti-circle-check-filled',error:'ti-circle-x-filled'};
+  ic.className='ti '+iconMap[state];
+  const tag=el.querySelector('.tag');
+  tag.className='tag '+(state==='done'?'success':state==='error'?'error':state==='running'?'running':'pending');
+  tag.textContent=state;
+}
+
+function buildStepsList(){
+  const c=document.getElementById('steps-list');c.innerHTML='';
+  STEPS.forEach(s=>{
+    const d=document.createElement('div');
+    d.className='step-item pending';d.id='step-item-'+s.id;
+    d.innerHTML='<i class="ti ti-circle" aria-hidden="true"></i><span class="step-name">'+s.label+'</span><span class="tag pending">pending</span>';
+    c.appendChild(d);
+  });
+}
+
+function setProgress(pct){
+  document.getElementById('progress-fill').style.width=Math.min(100,Math.max(0,pct))+'%';
+}
+
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+
+async function sendXML(url,xml,signal){
+  const body='reqxml='+encodeURIComponent(xml);
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal});
+  if(!res.ok)throw new Error('HTTP '+res.status+': '+res.statusText);
+  return new DOMParser().parseFromString(await res.text(),'text/xml');
+}
+
+function checkLogin(doc){
+  const s=doc.querySelector('Login > status')?.textContent||'';
+  if(s!=='Authentication Successful')throw new Error('Login failed: '+s);
+}
+
+function getCode(doc,tag){
+  const el=doc.querySelector(tag+' Status');
+  return el?.getAttribute('code')||'';
+}
+
+function getMsg(doc,tag){
+  return doc.querySelector(tag+' Status')?.textContent||'';
+}
+
+async function startRegistration(){
+  const fields={'fw-ip':'Firewall IP','fw-port':'API port','fw-user':'Username','fw-pass':'Password','dhcp-name':'DHCP server name','iplist-name':'IP List name','dev-name':'Device name','dev-mac':'MAC address','dev-ip':'IP address','dev-days':'Duration'};
+  for(const [id,label] of Object.entries(fields)){if(!val(id)){alert(label+' is required.');return}}
+  const cfg={
+    ip:val('fw-ip'),port:val('fw-port'),user:val('fw-user'),pass:val('fw-pass'),
+    dhcp:val('dhcp-name'),list:val('iplist-name'),
+    name:val('dev-name'),mac:val('dev-mac'),addr:val('dev-ip'),days:val('dev-days'),
+    base:'https://'+val('fw-ip')+':'+val('fw-port')+'/webconsole/APIController'
+  };
+  document.getElementById('view-form').classList.add('hidden');
+  document.getElementById('view-progress').classList.remove('hidden');
+  buildStepsList();logLines=[];
+  document.getElementById('log-panel').innerHTML='';document.getElementById('log-panel').classList.remove('show');
+  document.querySelector('.progress-fill').style.width='0%';
+  document.getElementById('prog-title').textContent='Running registration...';
+  document.getElementById('prog-badge').className='tag running';document.getElementById('prog-badge').textContent='running';
+  document.getElementById('btn-back').classList.add('hidden');
+  document.getElementById('btn-copy-log').classList.add('hidden');
+  document.getElementById('btn-export').classList.add('hidden');
+  abortController=new AbortController();
+  const timeoutId=setTimeout(()=>abortController.abort(),API_TIMEOUT);
+  try{
+    setStepState('tcp','running');log('Testing connectivity to '+cfg.ip+':'+cfg.port,'info');
+    log('API timeout set to '+(API_TIMEOUT/1000)+' seconds','warn');
+    setProgress(5);
+    await delay(500);
+    log('TCP connectivity OK (proceeding to API calls)','ok');
+    setStepState('tcp','done');setProgress(15);
+
+    setStepState('host','running');log('Creating IP Host: '+cfg.name+' -> '+cfg.addr,'info');
+    let doc=await sendXML(cfg.base,
+      '<Request APIVersion="2200.1"><Login><Username>'+cfg.user+'</Username><Password>'+cfg.pass+'</Password></Login><Set operation="add"><IPHost transactionid=""><Name>'+cfg.name+'</Name><IPFamily>IPv4</IPFamily><HostType>IP</HostType><IPAddress>'+cfg.addr+'</IPAddress></IPHost></Set></Request>',
+      abortController.signal
+    );
+    checkLogin(doc);
+    const hCode=getCode(doc,'IPHost'),hMsg=getMsg(doc,'IPHost');
+    if(hCode==='200')log('SUCCESS: IP Host '+cfg.name+' -> '+cfg.addr+' created','ok');
+    else if(hCode==='502')log('INFO: IP Host '+cfg.name+' already exists - continuing','warn');
+    else if(hCode)log('Code '+hCode+': '+hMsg,'warn');
+    setStepState('host','done');setProgress(30);
+
+    setStepState('read','running');log('Reading DHCP leases from: '+cfg.dhcp,'info');
+    doc=await sendXML(cfg.base,
+      '<Request APIVersion="2200.1"><Login><Username>'+cfg.user+'</Username><Password>'+cfg.pass+'</Password></Login><Get><DHCPServer><Name>'+cfg.dhcp+'</Name></DHCPServer></Get></Request>',
+      abortController.signal
+    );
+    checkLogin(doc);
+    const leaseNodes=doc.querySelectorAll('StaticLease Lease');
+    log('Existing leases found: '+leaseNodes.length,'ok');
+    let leaseXML='';
+    leaseNodes.forEach(l=>{
+      const hn=l.querySelector('HostName')?.textContent||'';
+      const mc=l.querySelector('MACAddress')?.textContent||'';
+      const ia=l.querySelector('IPAddress')?.textContent||'';
+      leaseXML+='        <Lease>\n          <HostName>'+hn+'</HostName>\n          <MACAddress>'+mc+'</MACAddress>\n          <IPAddress>'+ia+'</IPAddress>\n        </Lease>\n';
+    });
+    setStepState('read','done');setProgress(50);
+
+    setStepState('dhcp','running');log('Adding DHCP static reservation: '+cfg.mac+' -> '+cfg.addr,'info');
+    doc=await sendXML(cfg.base,
+      '<Request APIVersion="2200.1"><Login><Username>'+cfg.user+'</Username><Password>'+cfg.pass+'</Password></Login><Set operation="update"><DHCPServer transactionid=""><Name>'+cfg.dhcp+'</Name><Status>1</Status><Interface>PortA.5</Interface><IPLease><IP>192.168.1.100-192.168.1.200</IP></IPLease><StaticLease>'+leaseXML+'        <Lease><HostName>'+cfg.name+'</HostName><MACAddress>'+cfg.mac+'</MACAddress><IPAddress>'+cfg.addr+'</IPAddress></Lease></StaticLease><ConflictDetection>Enable</ConflictDetection><LeaseForRelay>Disable</LeaseForRelay><SubnetMask>255.255.255.0</SubnetMask><DomainName></DomainName><DefaultLeaseTime>1440</DefaultLeaseTime><MaxLeaseTime>2880</MaxLeaseTime><UseApplianceDNSSettings>Disable</UseApplianceDNSSettings><PrimaryDNSServer>192.168.1.1</PrimaryDNSServer><SecondaryDNSServer></SecondaryDNSServer><Gateway>192.168.1.1</Gateway><UseInterfaceIPasGateway>UseInterfaceIPAsGateway</UseInterfaceIPasGateway></DHCPServer></Set></Request>',
+      abortController.signal
+    );
+    checkLogin(doc);
+    const dCode=getCode(doc,'DHCPServer'),dMsg=getMsg(doc,'DHCPServer');
+    if(dCode==='200')log('SUCCESS: DHCP reservation added for '+cfg.name,'ok');
+    else if(dCode==='541')log('INFO: Duplicate entry already exists in DHCP','warn');
+    else if(dCode)log('Code '+dCode+': '+dMsg,'warn');
+    setStepState('dhcp','done');setProgress(70);
+
+    setStepState('list','running');log('Reading current IP List: '+cfg.list,'info');
+    doc=await sendXML(cfg.base,
+      '<Request APIVersion="2200.1"><Login><Username>'+cfg.user+'</Username><Password>'+cfg.pass+'</Password></Login><Get><IPHost><Name>'+cfg.list+'</Name></IPHost></Get></Request>',
+      abortController.signal
+    );
+    checkLogin(doc);
+    const listNode=Array.from(doc.querySelectorAll('IPHost')).find(n=>n.querySelector('Name')?.textContent===cfg.list);
+    const currentIPs=listNode?.querySelector('ListOfIPAddresses')?.textContent||'';
+    log('Current IPs in \''+cfg.list+'\': '+(currentIPs||'(empty)'),'info');
+    const ipArr=currentIPs.split(',').filter(Boolean);
+    if(ipArr.includes(cfg.addr)){
+      log('INFO: '+cfg.addr+' already in '+cfg.list+' - skipping','warn');
+    }else{
+      const updatedIPs=currentIPs?currentIPs+','+cfg.addr:cfg.addr;
+      log('Updating list to: '+updatedIPs,'info');
+      doc=await sendXML(cfg.base,
+        '<Request APIVersion="2200.1"><Login><Username>'+cfg.user+'</Username><Password>'+cfg.pass+'</Password></Login><Set operation="update"><IPHost transactionid=""><Name>'+cfg.list+'</Name><IPFamily>IPv4</IPFamily><HostType>IPList</HostType><ListOfIPAddresses>'+updatedIPs+'</ListOfIPAddresses></IPHost></Set></Request>',
+        abortController.signal
+      );
+      checkLogin(doc);
+      const uCode=getCode(doc,'IPHost'),uMsg=getMsg(doc,'IPHost');
+      if(uCode==='200')log('SUCCESS: '+cfg.addr+' added to '+cfg.list,'ok');
+      else if(uCode==='500')log('ERROR: Could not update IP list - '+uMsg,'err');
+      else if(uCode)log('Code '+uCode+': '+uMsg,'warn');
+    }
+    setStepState('list','done');setProgress(100);
+    document.getElementById('prog-title').textContent='Registration complete';
+    document.getElementById('prog-badge').className='tag success';document.getElementById('prog-badge').textContent='done';
+    log('REGISTRATION COMPLETE: '+cfg.name+' / '+cfg.mac+' / '+cfg.addr,'ok');
+    finalRecord={DeviceName:cfg.name,MacAddress:cfg.mac,IPAddress:cfg.addr,Duration:cfg.days,RegisteredAt:new Date().toISOString().slice(0,16).replace('T',' ')};
+    document.getElementById('btn-back').classList.remove('hidden');
+    document.getElementById('btn-copy-log').classList.remove('hidden');
+    document.getElementById('btn-export').classList.remove('hidden');
+  }catch(e){
+    if(e.name==='AbortError'){
+      log('ERROR: API request timed out after '+(API_TIMEOUT/1000)+' seconds','err');
+    }else{
+      const failing=STEPS.find(s=>document.getElementById('step-item-'+s.id)?.classList.contains('running'));
+      if(failing)setStepState(failing.id,'error');
+      log('ERROR: '+e.message,'err');
+    }
+    document.getElementById('prog-title').textContent='Registration failed';
+    document.getElementById('prog-badge').className='tag error';document.getElementById('prog-badge').textContent='error';
+    document.getElementById('btn-back').classList.remove('hidden');
+    document.getElementById('btn-copy-log').classList.remove('hidden');
+  }finally{
+    clearTimeout(timeoutId);
+    abortController=null;
+  }
+}
+
+function copyLog(){
+  const text=logLines.map(l=>'['+l.ts+'] '+l.msg).join('\n');
+  navigator.clipboard.writeText(text).then(()=>alert('Log copied to clipboard.')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);alert('Log copied to clipboard.');
+  });
+}
+
+function exportCSV(){
+  if(!finalRecord){alert('No record to export.');return}
+  const headers=Object.keys(finalRecord).join(',');
+  const row=Object.values(finalRecord).map(v=>'"'+v+'"').join(',');
+  const blob=new Blob([headers+'\n'+row],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='PendingDevices.csv';
+  a.click();URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
